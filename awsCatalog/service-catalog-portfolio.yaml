@@ -1,0 +1,60 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Service Catalog Portfolio with Network and App Products (v0.0.1)
+
+Resources:
+  # Tạo Portfolio cho team Dev
+  DevTeamPortfolio:
+    Type: AWS::ServiceCatalog::Portfolio
+    Properties:
+      DisplayName: Dev Team Portfolio
+      Description: Portfolio for Dev Team (Network + App stacks)
+      ProviderName: CloudOps
+
+  # Product: Network
+  NetworkProduct:
+    Type: AWS::ServiceCatalog::CloudFormationProduct
+    Properties:
+      Name: Network
+      Owner: DevOps
+      Description: Networking layer for applications
+      Distributor: Internal
+      ProvisioningArtifactParameters:
+        - Name: v0.0.1
+          Description: Initial version of Networking stack
+          Info:
+            LoadTemplateFromURL: https://s3.amazonaws.com/your-service-catalog-bucket/network-prod.yaml
+          Type: CLOUD_FORMATION_TEMPLATE
+
+  # Product: App
+  AppProduct:
+    Type: AWS::ServiceCatalog::CloudFormationProduct
+    Properties:
+      Name: App
+      Owner: DevOps
+      Description: Application layer, depends on Network exports
+      Distributor: Internal
+      ProvisioningArtifactParameters:
+        - Name: v0.0.1
+          Description: Initial version of App stack
+          Info:
+            LoadTemplateFromURL: https://s3.amazonaws.com/your-service-catalog-bucket/appstack.yaml
+          Type: CLOUD_FORMATION_TEMPLATE
+
+  # Liên kết Portfolio với Product Network
+  PortfolioProductAssociationNetwork:
+    Type: AWS::ServiceCatalog::PortfolioProductAssociation
+    Properties:
+      PortfolioId: !Ref DevTeamPortfolio
+      ProductId: !Ref NetworkProduct
+
+  # Liên kết Portfolio với Product App
+  PortfolioProductAssociationApp:
+    Type: AWS::ServiceCatalog::PortfolioProductAssociation
+    Properties:
+      PortfolioId: !Ref DevTeamPortfolio
+      ProductId: !Ref AppProduct
+
+Outputs:
+  PortfolioId:
+    Value: !Ref DevTeamPortfolio
+    Description: Portfolio ID for Dev Team
